@@ -25,7 +25,7 @@ const mainStories=stories;
 const allDone=()=>stories.every(s=>read.has(s.id));
 function retain(){try{sessionStorage.setItem("capsule-read",JSON.stringify([...read]))}catch{}}
 const assetFor=s=>s.id==="ticket"?"assets/ticket-worn-cutout.webp":s.id==="earphones"?"assets/earphones-hd.png":s.id==="phone"?"assets/phone-worn-cutout.webp":s.id==="friends"?"assets/family-photos-original-worn.svg":s.id==="plant"?"assets/flower-weathered-cutout.webp":s.id==="parcel"?"assets/parcel-aged.webp":"assets/"+s.id+(s.extra?"":(["plant","parcel"].includes(s.id)?"-overhead":"-cutout"))+".webp";
-function makeObject(s,i){const b=document.createElement("button");b.type="button";b.className="object";b.dataset.story=s.id;const [x,y,w,a,mx,my,mw]=s.pos;for(const [key,v] of Object.entries({x:x+"%",y:y+"%",w:w+"%",a:a+"deg",mx:mx+"%",my:my+"%",mw:mw+"%",i}))b.style.setProperty("--"+key,v);const img=new Image();img.src=assetFor(s);img.alt="";img.draggable=false;b.setAttribute("aria-label",s.name);b.append(img);if(!s.extra){const handle=document.createElement("span");handle.className="resize-handle";handle.setAttribute("aria-hidden","true");handle.title="크기 조절";const rotate=document.createElement("span");rotate.className="rotate-handle";rotate.setAttribute("aria-hidden","true");rotate.title="각도 조절";b.append(handle,rotate)}b.addEventListener("click",()=>{returnTo=s.id;go("story/"+s.id)});return b}
+function makeObject(s,i){const b=document.createElement("button");b.type="button";b.className="object";b.dataset.story=s.id;const [x,y,w,a,mx,my,mw]=s.pos;for(const [key,v] of Object.entries({x:x+"%",y:y+"%",w:w+"%",a:a+"deg",mx:mx+"%",my:my+"%",mw:mw+"%",i}))b.style.setProperty("--"+key,v);const img=new Image();img.src=assetFor(s);img.alt="";img.draggable=false;b.setAttribute("aria-label",s.name);b.append(img);b.addEventListener("click",()=>{returnTo=s.id;go("story/"+s.id)});return b}
 mainStories.forEach((s,i)=>$("object-field").append(makeObject(s,i)));
 
 // Images can be repositioned and resized directly; a short click reads the article.
@@ -37,31 +37,8 @@ const mobileLayout=matchMedia("(max-width:600px)");
 let savedLayout={desktop:{},mobile:{}};
 const scaleRange=[.4,2.5], clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const normalizeAngle=a=>((a+180)%360+360)%360-180;
-try{
-  const stored=JSON.parse(localStorage.getItem(layoutKey)||"{}");
-  for(const mode of ["desktop","mobile"]){
-    for(const story of mainStories){
-      const value=stored?.[mode]?.[story.id];
-      if(Array.isArray(value)&&value.length>=2&&value.slice(0,2).every(n=>typeof n==="number"&&Number.isFinite(n)&&n>=0&&n<=100)){
-        const scale=typeof value[2]==="number"&&Number.isFinite(value[2])?clamp(value[2],...scaleRange):1;
-        const angle=typeof value[3]==="number"&&Number.isFinite(value[3])?normalizeAngle(value[3]):story.pos[3];
-        savedLayout[mode][story.id]=[value[0],value[1],scale,angle];
-      }
-    }
-  }
-}catch{}
 const layoutMode=()=>mobileLayout.matches?"mobile":"desktop";
 const fieldEl=$("object-field");
-const resetLayoutButton=$("reset-layout"),copyLayoutButton=$("copy-layout");
-function writeLayout(){
-  try{localStorage.setItem(layoutKey,JSON.stringify(savedLayout))}catch{}
-  refreshReset();
-}
-function refreshReset(){
-  const changed=Object.keys(savedLayout[layoutMode()]).length>0;
-  resetLayoutButton.hidden=!changed;
-  copyLayoutButton.hidden=!changed;
-}
 function setObjectPosition(button,x,y,mode=layoutMode()){
   const prefix=mode==="mobile"?"m":"";
   button.style.setProperty("--"+prefix+"x",x.toFixed(3)+"%");
@@ -93,7 +70,6 @@ function applySavedLayouts(){
       setObjectAngle(button,angle,mode);
     }
   }
-  refreshReset();
 }
 function constrainedPosition(button,x,y){
   const w=fieldEl.clientWidth,h=fieldEl.clientHeight;
@@ -132,144 +108,7 @@ function updateHandle(button){
   button.style.setProperty("--handle-top",((img.clientHeight-img.naturalHeight*k)/2-4)+"px");
 }
 const handleObserver=typeof ResizeObserver==="function"?new ResizeObserver(entries=>entries.forEach(e=>updateHandle(e.target))):null;
-function bindObjectDrag(button){
-  let gesture=null,skipClick=false;
-  button.setAttribute("aria-keyshortcuts","Shift+ArrowUp Shift+ArrowDown Shift+ArrowLeft Shift+ArrowRight + - [ ]");
-  const img=button.querySelector("img");
-  img.addEventListener("load",()=>updateHandle(button));
-  handleObserver?.observe(button);
-  button.addEventListener("pointerdown",e=>{
-    if(!e.isPrimary||e.button!==0||gesture)return;
-    const resizing=!!e.target.closest(".resize-handle");
-    const rotating=!!e.target.closest(".rotate-handle");
-    skipClick=resizing||rotating;
-    const rect=button.getBoundingClientRect();
-    const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
-    const scale=getObjectScale(button);
-    gesture={id:e.pointerId,startX:e.clientX,startY:e.clientY,x:button.offsetLeft,y:button.offsetTop,mode:layoutMode(),moved:false,last:null,resizing,rotating,cx,cy,scale,angle:getObjectAngle(button),startAngle:Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI,initialDistance:Math.max(1,Math.hypot(e.clientX-cx,e.clientY-cy)),base:{w:rect.width/scale,h:rect.height/scale}};
-    if(resizing||rotating){button.classList.add(rotating?"rotating":"resizing");e.preventDefault()}
-    try{button.setPointerCapture(e.pointerId)}catch{}
-  });
-  button.addEventListener("pointermove",e=>{
-    if(!gesture||e.pointerId!==gesture.id)return;
-    const dx=e.clientX-gesture.startX,dy=e.clientY-gesture.startY;
-    if(!gesture.moved&&Math.hypot(dx,dy)<(gesture.resizing||gesture.rotating?2:7))return;
-    if(!gesture.moved){
-      gesture.moved=true;
-      button.classList.add(gesture.rotating?"rotating":gesture.resizing?"resizing":"dragging");
-      skipClick=true;
-    }
-    e.preventDefault();
-    if(gesture.rotating){
-      const pointerAngle=Math.atan2(e.clientY-gesture.cy,e.clientX-gesture.cx)*180/Math.PI;
-      gesture.last=rotateObject(button,gesture.angle+normalizeAngle(pointerAngle-gesture.startAngle),gesture.mode);
-    }else if(gesture.resizing){
-      const distance=Math.hypot(e.clientX-gesture.cx,e.clientY-gesture.cy);
-      gesture.last=resizeObject(button,gesture.scale*distance/gesture.initialDistance,gesture.mode,gesture.base);
-    }else{
-      const next=constrainedPosition(button,gesture.x+dx,gesture.y+dy);
-      if(next){
-        gesture.last=[...next,getObjectScale(button,gesture.mode),getObjectAngle(button,gesture.mode)];
-        setObjectPosition(button,...next,gesture.mode);
-      }
-    }
-  });
-  function endGesture(e){
-    if(!gesture||e.pointerId!==gesture.id)return;
-    if(gesture.moved&&gesture.last){
-      savedLayout[gesture.mode][button.dataset.story]=gesture.last;
-      writeLayout();
-      skipClick=true;
-    }
-    if(gesture.resizing||gesture.rotating)skipClick=true;
-    button.classList.remove("dragging","resizing","rotating");
-    gesture=null;
-  }
-  button.addEventListener("pointerup",endGesture);
-  button.addEventListener("pointercancel",endGesture);
-  button.addEventListener("lostpointercapture",endGesture);
-  button.addEventListener("click",e=>{
-    if((skipClick||e.target.closest(".resize-handle,.rotate-handle"))&&e.detail!==0){
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      skipClick=false;
-    }
-  },true);
-  function changeScale(factor){
-    button.classList.add("resizing");
-    const mode=layoutMode();
-    const value=resizeObject(button,getObjectScale(button,mode)*factor,mode);
-    savedLayout[mode][button.dataset.story]=value;
-    writeLayout();
-    button.classList.remove("resizing");
-  }
-  button.addEventListener("wheel",e=>{
-    if(!e.shiftKey||gesture)return;
-    e.preventDefault();
-    const delta=e.deltaY||e.deltaX;
-    if(delta)changeScale(Math.exp(clamp(-delta*.002,-.25,.25)));
-  },{passive:false});
-  button.addEventListener("keydown",e=>{
-    if(!e.metaKey&&!e.ctrlKey&&(e.key==="["||e.key==="]")){
-      e.preventDefault();
-      button.classList.add("rotating");
-      const mode=layoutMode();
-      savedLayout[mode][button.dataset.story]=rotateObject(button,getObjectAngle(button,mode)+(e.key==="["?-5:5),mode);
-      writeLayout();
-      button.classList.remove("rotating");
-      return;
-    }
-    if(!e.metaKey&&!e.ctrlKey&&(e.key==="+"||e.key==="="||e.key==="-")){
-      e.preventDefault();
-      changeScale(e.key==="-"?1/1.08:1.08);
-      return;
-    }
-    if(!e.shiftKey||!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))return;
-    e.preventDefault();
-    const step=12;
-    const dx=e.key==="ArrowLeft"?-step:e.key==="ArrowRight"?step:0;
-    const dy=e.key==="ArrowUp"?-step:e.key==="ArrowDown"?step:0;
-    const next=constrainedPosition(button,button.offsetLeft+dx,button.offsetTop+dy);
-    if(!next)return;
-    setObjectPosition(button,...next);
-    savedLayout[layoutMode()][button.dataset.story]=[...next,getObjectScale(button),getObjectAngle(button)];
-    writeLayout();
-  });
-}
-for(const button of fieldEl.querySelectorAll(".object"))bindObjectDrag(button);
 applySavedLayouts();
-if(mobileLayout.addEventListener)mobileLayout.addEventListener("change",refreshReset);
-else if(mobileLayout.addListener)mobileLayout.addListener(refreshReset);
-resetLayoutButton.onclick=()=>{
-  savedLayout[layoutMode()]={};
-  applySavedLayouts();
-  writeLayout();
-};
-
-// Copy the exact current arrangement so it can be made the shared site default.
-let copyTimer;
-copyLayoutButton.onclick=async()=>{
-  const mode=layoutMode(),items={};
-  for(const story of mainStories){
-    const button=fieldEl.querySelector('[data-story="'+story.id+'"]');
-    const prefix=mode==="mobile"?"m":"";
-    const x=parseFloat(button.style.getPropertyValue("--"+prefix+"x"));
-    const y=parseFloat(button.style.getPropertyValue("--"+prefix+"y"));
-    items[story.id]=[x,y,getObjectScale(button,mode),getObjectAngle(button,mode)];
-  }
-  const payload=JSON.stringify({mode,items});
-  let copied=false;
-  try{await navigator.clipboard.writeText(payload);copied=true}catch{
-    const t=document.createElement("textarea");t.value=payload;t.style.position="fixed";t.style.opacity="0";document.body.append(t);
-    t.select();try{copied=document.execCommand("copy")}catch{}t.remove();
-  }
-  if(copied){
-    copyLayoutButton.textContent="복사 완료";
-    clearTimeout(copyTimer);
-    copyTimer=setTimeout(()=>{copyLayoutButton.textContent="배치값 복사"},2200);
-  }else window.prompt("아래 배치값을 복사해 주세요.",payload);
-};
-
 function updateInventory(){document.querySelectorAll(".object").forEach(node=>{let done=read.has(node.dataset.story);node.classList.toggle("read",done);node.setAttribute("aria-label",stories.find(s=>s.id===node.dataset.story).name+(done?" (읽은 이야기)":""));});$("ending-button").hidden=!allDone()}
 function showScreen(id){if(id!=="article"){clearStoryZoom();closeEarTypography();}screens.forEach(s=>{$(s).hidden=s!==id});document.documentElement.classList.toggle("excavating",id==="hero"||id==="inventory");document.body.classList.toggle("inventory-view",id==="inventory");window.scrollTo(0,0);if(id==="hero")requestAnimationFrame(refreshSoil);document.title=id==="article"&&current?current.name+" — 50년 후에 열어 주세요":"50년 후에 열어 주세요"}
 // Reading breaks are editorial spacing only; the interview wording stays intact.

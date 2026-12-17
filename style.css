@@ -180,7 +180,7 @@ body.inventory-view #main {position:relative;z-index:1}
 }
 
 /* Image-only arrangement: short click reads a story, a drag changes position. */
-#object-field .object{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#object-field .object{cursor:pointer;user-select:none;-webkit-user-select:none}
 #object-field .object img{-webkit-user-drag:none}
 #object-field .object.dragging{
   cursor:grabbing;z-index:25;transition:none!important;
