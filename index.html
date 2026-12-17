@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>50년 후에 열어 주세요</title>
+<meta name="description" content="사물을 매개로 스무 살과 일흔 살의 설렘을 읽는 디지털 타임캡슐.">
+<meta name="theme-color" content="#f5f5f2">
+<link rel="preload" as="image" href="assets/soil-detail-hd.webp">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="feedback.css"><!-- TEMP FEEDBACK: delete with feedback.js -->
+<script defer src="app.js"></script></head>
+<body>
+<main id="main">
+  <section class="screen hero" id="hero" aria-label="스크롤해서 흙 속의 타임캡슐 찾기">
+    <div class="excavation-stage" id="excavation-stage">
+      <button class="capsule-open" id="open-capsule" aria-label="타임캡슐 열기" disabled>
+        <span class="capsule-parts"><img class="capsule-body" src="assets/capsule-earth-blank.webp" alt="흙 묻은 금속 타임캡슐" draggable="false"><img class="capsule-lid" src="assets/capsule-earth-blank.webp" alt="" draggable="false"><span class="capsule-mouth" id="capsule-mouth" aria-hidden="true"></span></span>
+      </button>
+      <canvas class="soil pristine" id="soil" aria-hidden="true"></canvas>
+      <div class="hero-intro" id="hero-intro">
+        <p class="hero-intro-line hero-intro-title">50년 후에 열기로 했던 타임캡슐</p>
+        <p class="hero-intro-line">이제 열어볼 시간이 되었어요.</p>
+        <p class="hero-intro-line">그때의 감정과 70대 노인이 되고 난 후의 감정을 잘 살펴봐요.</p>
+      </div>
+    </div>
+  </section>
+  <section class="screen inventory" id="inventory" hidden aria-label="타임캡슐 속 물건들">
+    <div class="object-field" id="object-field" aria-label="타임캡슐 속 물건">
+    </div>
+    <div class="inventory-footer"><button id="reset-layout" class="text-button" hidden>배치 초기화</button><button id="copy-layout" class="text-button" hidden>배치값 복사</button><button id="ending-button" class="text-button" hidden>마지막 페이지</button><button class="text-button" id="close-capsule">캡슐 닫기</button></div>
+  </section>
+  <article class="screen article" id="article" hidden tabindex="-1" aria-labelledby="question">
+    <div id="story-zoom" class="story-zoom" hidden aria-hidden="true"></div>
+    <div class="article-content">
+    <section id="phone-notifications" class="phone-notifications" aria-label="연출된 연락 알림" hidden>
+      <div class="phone-message-stage">
+        <div class="phone-message-card"><p class="phone-message-meta"><span>메시지</span><span>지금</span></p><p>오늘 뭐 해?</p></div>
+        <div class="phone-message-card"><p class="phone-message-meta"><span>손주</span><span>지금</span></p><p>할머니, 이번 주에 놀러 갈게요.</p></div>
+        <div class="phone-message-card"><p class="phone-message-meta"><span>친구</span><span>지금</span></p><p>잘 지내고 있지?</p></div>
+      </div>
+    </section>
+    <div class="article-bar"><button class="text-button back" id="back">타임캡슐로 돌아가기</button></div>
+    <div class="article-lead">
+      <div class="article-object"><img id="article-img" alt=""></div>
+      <div class="article-question"><h1 id="question"></h1></div>
+    </div>
+    <div class="comparison">
+      <section class="voice">
+        <h2 id="left-title"></h2>
+        <p class="voice-person" id="left-person"></p>
+        <p class="voice-content" id="left-answer"></p>
+      </section>
+      <section class="voice">
+        <h2 id="right-title"></h2>
+        <p class="voice-person" id="right-person"></p>
+        <p class="voice-content" id="right-answer"></p>
+      </section>
+      <section class="voice" id="right-extra" hidden>
+        <h2>70대</h2>
+        <p class="voice-person" id="right-extra-person"></p>
+        <p class="voice-content" id="right-extra-answer"></p>
+      </section>
+    </div>
+    <section id="poem-quote" class="poem-quote" hidden>
+      <blockquote id="poem-line"></blockquote>
+      <cite id="poem-source"></cite>
+    </section>
+    <p class="source-note" id="source-note"></p>
+    <section id="ear-emotion-recap" class="ear-emotion-recap" aria-label="두 세대의 기억에 남는 문장" hidden></section>
+    <section id="story-reflection" class="story-reflection" aria-labelledby="reflection-title" hidden>
+      <h2 id="reflection-title">두 세대의 설렘</h2>
+      <p id="reflection-body"></p>
+    </section>
+    <section id="reflection-finale" class="reflection-finale" aria-label="두 세대의 설렘 마지막 문장" hidden>
+      <p id="reflection-final" class="reflection-final"></p>
+    </section>
+    <div class="article-bottom"><button class="text-button" id="return-bottom">타임캡슐로 돌아가기</button><button class="text-button" id="next-story">다음 이야기</button></div>
+    </div>
+  </article>
+  <section class="screen ending" id="ending" hidden tabindex="-1" aria-labelledby="ending-title">
+    <h1 id="ending-title">지금 당신을<br>설레게 하는 것은<br><em>무엇인가요?</em></h1>
+    <p>오십 년 뒤에도 그 마음은 남아 있을까요?</p>
+    <img src="assets/capsule-earth-blank.webp" alt="타임캡슐">
+    <button class="text-button" id="ending-back">다시 타임캡슐로</button>
+  </section>
+</main>
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="feedback.js"></script><!-- TEMP FEEDBACK: delete with feedback.css -->
+</body></html>

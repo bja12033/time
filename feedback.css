@@ -1,0 +1,22 @@
+/* TEMPORARY feedback board styles (delete together with feedback.js). */
+#feedback-board{background:#F4F3EF;color:#191918;border-top:1px solid #d7d6d0;padding:clamp(48px,9svh,96px) clamp(20px,6vw,80px);font-family:inherit;position:relative;z-index:5}
+#feedback-board[hidden]{display:none}
+.fb-inner{max-width:720px;margin:0 auto}
+.fb-title{font-size:clamp(22px,2.4vw,30px);margin:0 0 8px;letter-spacing:-.04em}
+.fb-lead{margin:0 0 24px;color:#66665e;line-height:1.6}
+.fb-form{display:grid;gap:10px}
+.fb-name,.fb-message{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #bdbcb4;background:#fff;color:#191918;border-radius:0;box-sizing:border-box}
+.fb-message{resize:vertical;line-height:1.6}
+.fb-name:focus,.fb-message:focus{outline:2px solid #233CC1;outline-offset:1px}
+.fb-trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.fb-row{display:flex;justify-content:space-between;align-items:center}
+.fb-count{font-size:13px;color:#66665e}
+.fb-submit{font:inherit;font-size:15px;padding:10px 22px;border:1px solid #191918;background:#191918;color:#F4F3EF;cursor:pointer}
+.fb-submit:disabled{opacity:.5;cursor:default}
+.fb-status{min-height:1.4em;margin:0;font-size:14px;color:#233CC1}
+.fb-list{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:0}
+.fb-item,.fb-empty{padding:16px 0;border-top:1px solid #d7d6d0}
+.fb-empty{color:#66665e}
+.fb-who{margin:0 0 6px;font-size:13px;color:#66665e}
+.fb-text{margin:0;line-height:1.7;white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word}
+.fb-note{margin:18px 0 0;font-size:12px;color:#8a8a80}
